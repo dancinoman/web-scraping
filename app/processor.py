@@ -46,18 +46,17 @@ class Processor:
 
             record.create_log('INFO', 'Page is loading...')
 
-            num_restults, num_pages = scrape.get_summary()
+            num_pages = scrape.summary()
 
             # Saving infon into log
             record.create_log('INFO', 'Started')
-            record.create_log('INFO' , f'Number of result(s) for scraping {num_restults}')
             record.create_log('INFO', f'Number of page(s) for scraping {num_pages}')
 
             # Process args for instructions
             for item in args:
                 if isinstance(item, str):
                     if item == "all":
-                        scrape.get_page(1, int(num_pages) + 1)
+                        scrape.get_page(1, int(num_pages))
 
                 if isinstance(item, (list, tuple)):
                     if len(item) == 2:

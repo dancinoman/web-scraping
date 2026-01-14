@@ -34,7 +34,7 @@ class RecordData:
         with open(f"{self.folder_location}/logs/bot_operation_{self.date}_{self.hour}.log", "w") as log_file:
             log_file.write("\n".join(self.full_log_txt))
 
-    def save_csv(self, restaurants, detailed_restaurants, comments):
+    def save_csv(self, data):
         """
         Collect all data and convert to csv files.
         """
@@ -43,9 +43,7 @@ class RecordData:
             os.makedirs(self.folder_location)
 
         data_location = {
-            "restaurants.csv": restaurants,
-            "restaurant_details.csv": detailed_restaurants,
-            "restaurant_comments.csv": comments
+            "titres trouves.csv" : data
         }
 
         # Iterate through data and save into csv

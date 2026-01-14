@@ -11,7 +11,7 @@ from app.processor import Processor
 
 #Initialize
 date = datetime.date.today().strftime('%d-%m-%Y')
-folder_location = f'data/resto-list/date_{date}'
+folder_location = f'data/liste/date_{date}'
 website_address = os.environ.get('WEBSITE_ADDRESS')
 processor = Processor(website_address, folder_location)
 
@@ -19,17 +19,17 @@ processor = Processor(website_address, folder_location)
 def method():
     """
     Take the input to choose a method
-    
+
     Returns: string input from the user web scraping choice
     """
-    def try_val(prompt, 
-                allow_range_check, 
-                allow_min_check, 
-                min_val = None, 
+    def try_val(prompt,
+                allow_range_check,
+                allow_min_check,
+                min_val = None,
                 max_val = None):
-       
+
         while True:
-            
+
             try:
                 choice = int(input(prompt + "\n-->"))
 
@@ -51,7 +51,7 @@ def method():
 
 
     method_scrape = try_val("Choose method of webscraping ? \n(1) All\n(2) Number of pages\n(3) Range of pages\n(4) Specific page", True, False, 1, 4)
-    
+
     match method_scrape:
         case 1:
             return "all"
@@ -63,9 +63,6 @@ def method():
             return [start_page, end_page]
         case 4:
             return try_val("Which page to get?")
-            
 
-        
-    
 
 processor.initialize_gathering(method())
