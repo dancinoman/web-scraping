@@ -30,8 +30,6 @@ class Scrape:
         self.folder_location = folder_location
         self.data = []
 
-
-
         # Chrome options
         chrome_options = Options()
         chrome_options.add_argument("--headless=chrome")
@@ -92,7 +90,7 @@ class Scrape:
                     self.data.append({"Title": title.text.strip(), "Page number": current_page +1})
 
                 record.create_log('INFO', f'Page {current_page+1} / {end_page} scraped successfully.')
-                record.save_csv(self.data)
+                record.save_to_sheet(self.data)
 
                 # Wait for the page to load with delay
                 WebDriverWait(self.driver, 15).until(

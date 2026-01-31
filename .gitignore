@@ -172,3 +172,6 @@ cython_debug/
 
 # Hide data but not demo
 data/resto-list
+
+# Hide credentials
+credentials.json

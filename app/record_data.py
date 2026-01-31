@@ -2,6 +2,8 @@
 import os
 import datetime
 import pandas as pd
+import gspread
+from oauth2client.service_account import ServiceAccountCredentials
 
 class RecordData:
     """"
@@ -34,19 +36,17 @@ class RecordData:
         with open(f"{self.folder_location}/logs/bot_operation_{self.date}_{self.hour}.log", "w") as log_file:
             log_file.write("\n".join(self.full_log_txt))
 
-    def save_csv(self, data):
-        """
-        Collect all data and convert to csv files.
-        """
-        # Create folder by date or use existing folder
-        if not os.path.exists(self.folder_location):
-            os.makedirs(self.folder_location)
+    def save_to_sheet(self,data_list):
+        # 1. Setup the connection
+        scope = ["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/drive"]
+        creds = ServiceAccountCredentials.from_json_keyfile_name('credentials.json', scope)
+        client = gspread.authorize(creds)
 
-        data_location = {
-            "titres trouves.csv" : data
-        }
+        # 2. Open the spreadsheet by name (ensure you've shared it with the service account email!)
+        sheet = client.open("bot-data-serie").sheet1
 
-        # Iterate through data and save into csv
-        for file_name, data in data_location.items():
-            df = pd.DataFrame(data)
-            df.to_csv(f'{self.folder_location}/{file_name}', index=False)
+        # 3. Append the data
+        # data_list should be a list, e.g., ["2026-01-31", "Item Name", 50.00]
+        sheet.append_row(data_list)
+
+        print("Data successfully synced to Google Sheets!")
