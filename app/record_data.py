@@ -13,8 +13,9 @@ class RecordData:
     hour = datetime.datetime.now().strftime('%H:%M:%S')
     full_log_txt = []
 
-    def __init__(self, folder_location: str, ):
+    def __init__(self, folder_location: str, file_name: str):
         self.folder_location = folder_location
+        self.file_name = file_name
 
     def create_log(self, status: str, value: str):
         """
@@ -36,17 +37,40 @@ class RecordData:
         with open(f"{self.folder_location}/logs/bot_operation_{self.date}_{self.hour}.log", "w") as log_file:
             log_file.write("\n".join(self.full_log_txt))
 
-    def save_to_sheet(self,data_list):
-        # 1. Setup the connection
+
+    def save_csv(self, data):
+        """
+        Collect all data and convert to csv files.
+        """
+        # Create folder by date or use existing folder
+        if not os.path.exists(self.folder_location):
+            os.makedirs(self.folder_location)
+
+        data_location = {
+            self.file_name: data
+        }
+
+        # Iterate through data and save into csv
+        for file_name, data in data_location.items():
+            df = pd.DataFrame(data)
+            df.to_csv(f'{self.folder_location}/{file_name}', index=False)
+
+    def save_to_sheet(self):
+
         scope = ["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/drive"]
         creds = ServiceAccountCredentials.from_json_keyfile_name('credentials.json', scope)
         client = gspread.authorize(creds)
 
-        # 2. Open the spreadsheet by name (ensure you've shared it with the service account email!)
+        # Load data from csv
+        data_list = pd.read_csv(f'{self.folder_location}/{self.file_name}')
+        rows_to_save = []
+        for entry in data_list.to_dict('records'):
+            rows_to_save.append([entry["Title"], entry["Page number"]])
+
         sheet = client.open("bot-data-serie").sheet1
 
-        # 3. Append the data
-        # data_list should be a list, e.g., ["2026-01-31", "Item Name", 50.00]
-        sheet.append_row(data_list)
+        # Insert headers if sheet is empty
+        if not sheet.acell('A1').value:
+            sheet.insert_row(["Title", "Page number"], 1)
 
-        print("Data successfully synced to Google Sheets!")
+        sheet.append_rows(rows_to_save)

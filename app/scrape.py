@@ -24,10 +24,11 @@ from app.record_data import RecordData
 #TODO : fix --headless that may cause the issue with docker
 class Scrape:
 
-    def __init__(self, website_address: str, folder_location: str):
+    def __init__(self, website_address: str, folder_location: str, file_name: str):
         self.id = 1
         self.website_address = website_address
         self.folder_location = folder_location
+        self.file_name = file_name
         self.data = []
 
         # Chrome options
@@ -76,7 +77,7 @@ class Scrape:
         """
 
         #Info to record data
-        record = RecordData(self.folder_location)
+        record = RecordData(self.folder_location, self.file_name)
 
         for current_page in range(end_page + 1):
             try:
@@ -90,7 +91,7 @@ class Scrape:
                     self.data.append({"Title": title.text.strip(), "Page number": current_page +1})
 
                 record.create_log('INFO', f'Page {current_page+1} / {end_page} scraped successfully.')
-                record.save_to_sheet(self.data)
+                record.save_csv(self.data)
 
                 # Wait for the page to load with delay
                 WebDriverWait(self.driver, 15).until(
@@ -98,12 +99,16 @@ class Scrape:
                 ).click()
 
                 time.sleep(random.uniform(2, 5))  # Random sleep to mimic human behavior
-
             except Exception as e:
                 print(f"An error occurred on page {current_page}: {e}")
                 traceback.print_exc()
                 break
 
+
+
         # Clean up temporary user data directory
         shutil.rmtree(self.user_data_dir)
         self.driver.quit()
+
+        # At the end save into Google Sheet
+        record.save_to_sheet()

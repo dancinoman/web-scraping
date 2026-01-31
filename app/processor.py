@@ -17,9 +17,10 @@ class Processor:
     """
     Designed to distribute the task and start the process.
     """
-    def __init__(self, website_address: str, folder_location: str):
+    def __init__(self, website_address: str, folder_location: str, file_name: str):
         self.website_address = website_address
         self.folder_location = folder_location
+        self.file_name = file_name
 
     def initialize_gathering(self, *args):
         """
@@ -29,8 +30,8 @@ class Processor:
         try:
 
             # calling classes
-            record = RecordData(self.folder_location)
-            scrape = Scrape(self.website_address, self.folder_location)
+            record = RecordData(self.folder_location, self.file_name)
+            scrape = Scrape(self.website_address, self.folder_location, self.file_name)
 
             # Display info on terminal and write in log
             with open('version.json', 'r') as f:

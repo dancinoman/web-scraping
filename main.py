@@ -12,8 +12,9 @@ from app.processor import Processor
 #Initialize
 date = datetime.date.today().strftime('%d-%m-%Y')
 folder_location = f'data/liste/date_{date}'
+file_name = 'titres trouves.csv'
 website_address = os.environ.get('WEBSITE_ADDRESS')
-processor = Processor(website_address, folder_location)
+processor = Processor(website_address, folder_location, file_name)
 
 # Initiate the method of webscraping with the user input
 def method():
